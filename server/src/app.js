@@ -1,5 +1,6 @@
-
 const express = require("express");
+const notFound = require("./middleware/notFound");
+const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 
@@ -11,16 +12,12 @@ app.get("/api/v1/health", (req, res) => {
   res.status(200).json({
     success: true,
     message: "Raspberry API is running!",
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 });
 
-// Handle unknown routes
-app.use((req, res) => {
-  res.status(404).json({
-    success: false,
-    message: "Route not found"
-  });
-});
+// Middleware order matters: these MUST stay after all routes
+app.use(notFound);
+app.use(errorHandler);
 
 module.exports = app;
